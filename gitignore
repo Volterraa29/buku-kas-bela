@@ -1,0 +1,16 @@
+# Jangan pernah upload cadangan data pribadi ke repository
+backup-belanja-*.json
+laporan-belanja-*.csv
+*.env
+.env*
+
+# File sistem/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Jika suatu saat memakai Node/build tools
+node_modules/
+dist/
