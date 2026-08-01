@@ -1,4 +1,4 @@
-# 📒 Buku Kas Belanja
+# 📒 Catatan Belanja
 
 Aplikasi web pencatat kebutuhan belanja harian, mata uang Rupiah. Satu file HTML, tanpa server, tanpa instalasi — persis seperti `OrderPwi`.
 
@@ -57,6 +57,12 @@ Kode sumbernya bisa disembunyikan dengan upgrade ke **GitHub Pro** (repo private
 ## ✨ Fitur
 
 - Catat pembelian: nama barang, kategori, harga, jumlah, satuan, tanggal, tempat beli, catatan
+- **Dua cara input harga**: "Harga per Satuan" (misal minyak 1 botol Rp18.000) atau
+  "Total Harga Beli" (misal beras 10 kg dibeli Rp156.000 sekaligus — aplikasi otomatis
+  menghitung harga per kg-nya untuk keperluan riwayat harga)
+- Edit & hapus data yang sudah tersimpan
+- Target anggaran bulanan dengan progress bar & peringatan jika melebihi target
+- Perbandingan pengeluaran bulan ini vs bulan lalu
 - Riwayat harga per barang dengan indikator naik/turun (badge "stempel")
 - Ringkasan pengeluaran harian/mingguan/bulanan/tahunan
 - Grafik tren pengeluaran & distribusi kategori
@@ -65,3 +71,4 @@ Kode sumbernya bisa disembunyikan dengan upgrade ke **GitHub Pro** (repo private
 - Kelola kategori sendiri
 - Backup/restore data (JSON)
 - Notifikasi Discord (data baru + ringkasan bulanan)
+- Tampilan premium bernuansa hijau tua & emas dengan aksen "buku kas" klasik

@@ -3,25 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buku Kas Belanja — Catatan Kebutuhan Harian</title>
+<title>Catatan Belanja — Pencatat Kebutuhan Harian</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📒</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
 :root{
-  --ink:#1F4B3F;
-  --ink-dark:#153429;
-  --paper:#FAF6EC;
-  --paper-2:#F3ECDB;
-  --line:#DED2B8;
+  --ink:#153A2E;
+  --ink-2:#1F4B3F;
+  --ink-dark:#0E2A20;
+  --paper:#FAF7F0;
+  --paper-2:#F1E9D6;
+  --line:#E1D3AE;
   --stamp-red:#A63D2F;
-  --sawah:#4C8C6B;
-  --charcoal:#2B2620;
-  --gold:#C08A3E;
-  --white:#FFFDF8;
-  --shadow:0 2px 10px rgba(43,38,32,0.08);
-  --radius:10px;
+  --sawah:#3F7A5C;
+  --charcoal:#241F1A;
+  --gold:#B8912E;
+  --gold-light:#E7D293;
+  --gold-deep:#8C6A1C;
+  --white:#FFFFFF;
+  --shadow:0 2px 8px rgba(36,31,26,0.06), 0 10px 24px rgba(36,31,26,0.05);
+  --shadow-lift:0 6px 16px rgba(36,31,26,0.10), 0 16px 36px rgba(21,58,46,0.10);
+  --radius:12px;
 }
 *{box-sizing:border-box;}
 body{margin:0;}
@@ -42,11 +46,16 @@ body{
 
 /* HEADER */
 header.topbar{
-  background:var(--ink);
+  background:linear-gradient(135deg, var(--ink) 0%, var(--ink-dark) 60%, #0A1F17 100%);
   color:var(--paper);
-  padding:22px 24px 18px;
+  padding:24px 24px 18px;
   position:relative;
-  box-shadow:0 3px 0 var(--ink-dark);
+  box-shadow:0 3px 0 var(--gold-deep), 0 4px 20px rgba(0,0,0,0.18);
+}
+header.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  opacity:.6;
 }
 .topbar-inner{
   max-width:1180px;margin:0 auto;
@@ -54,18 +63,21 @@ header.topbar{
 }
 .brand{display:flex;align-items:center;gap:14px;}
 .brand-stamp{
-  width:52px;height:52px;border-radius:50%;
-  border:3px solid var(--gold);
+  width:54px;height:54px;border-radius:50%;
+  border:2.5px solid var(--gold-light);
+  background:radial-gradient(circle at 30% 30%, rgba(231,210,147,0.18), transparent 70%);
   display:flex;align-items:center;justify-content:center;
   font-family:'Fraunces',serif;font-weight:700;font-size:22px;
-  color:var(--gold);
+  color:var(--gold-light);
+  box-shadow:0 0 0 4px rgba(184,145,46,0.12);
   transform:rotate(-8deg);
   flex-shrink:0;
 }
 .brand h1{
-  font-family:'Fraunces',serif;font-weight:600;font-size:1.5rem;margin:0;line-height:1.15;
+  font-family:'Fraunces',serif;font-weight:600;font-size:1.6rem;margin:0;line-height:1.15;
+  letter-spacing:.01em;
 }
-.brand p{margin:2px 0 0;font-size:.8rem;opacity:.75;letter-spacing:.03em;}
+.brand p{margin:3px 0 0;font-size:.8rem;opacity:.7;letter-spacing:.04em;color:var(--gold-light);}
 
 /* NOTEBOOK TABS */
 nav.tabs{
@@ -80,19 +92,19 @@ nav.tabs::-webkit-scrollbar{display:none;}
   border:1px solid var(--line);
   border-bottom:none;
   color:var(--charcoal);
-  padding:10px 18px;
-  border-radius:8px 8px 0 0;
+  padding:11px 19px;
+  border-radius:10px 10px 0 0;
   font-family:'Inter',sans-serif;font-weight:600;font-size:.86rem;
   cursor:pointer;white-space:nowrap;
-  opacity:.65;
-  transition:all .15s;
+  opacity:.6;
+  transition:all .18s;
 }
-.tab-btn:hover{opacity:.9;}
+.tab-btn:hover{opacity:.9;transform:translateY(-1px);}
 .tab-btn.active{
   background:var(--paper);
   opacity:1;
   color:var(--ink);
-  box-shadow:0 -2px 0 var(--gold) inset;
+  box-shadow:0 -3px 0 var(--gold) inset;
 }
 
 main{max-width:1180px;margin:0 auto;padding:24px;}
@@ -120,19 +132,29 @@ h2.section-title{
   padding:18px 20px;
   box-shadow:var(--shadow);
   position:relative;
+  transition:box-shadow .2s, transform .2s;
+  overflow:hidden;
 }
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg, var(--gold), var(--ink-2));
+  opacity:.85;
+}
+.card:hover{box-shadow:var(--shadow-lift);transform:translateY(-2px);}
 .card.receipt{
   border-bottom-style:dashed;
 }
 .card .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#8a8070;font-weight:600;}
-.card .value{font-family:'Fraunces',serif;font-weight:600;font-size:1.5rem;color:var(--ink);margin-top:6px;}
+.card .value{font-family:'Fraunces',serif;font-weight:600;font-size:1.55rem;color:var(--ink);margin-top:6px;}
 .card .sub{font-size:.78rem;color:#8a8070;margin-top:4px;}
+.card .sub.trend-up{color:var(--stamp-red);font-weight:600;}
+.card .sub.trend-down{color:var(--sawah);font-weight:600;}
 
 .panel{
   background:var(--white);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:20px;
+  padding:22px;
   box-shadow:var(--shadow);
   margin-bottom:20px;
 }
@@ -162,12 +184,14 @@ button{
   border-radius:7px;border:none;padding:10px 18px;transition:transform .1s, opacity .15s;
 }
 button:active{transform:scale(0.97);}
-.btn-primary{background:var(--ink);color:var(--paper);}
-.btn-primary:hover{opacity:.9;}
+.btn-primary{background:linear-gradient(135deg, var(--ink-2), var(--ink)); color:var(--paper); box-shadow:0 2px 8px rgba(21,58,46,0.25);}
+.btn-primary:hover{opacity:.92;box-shadow:0 4px 12px rgba(21,58,46,0.32);}
 .btn-secondary{background:var(--paper-2);color:var(--ink);border:1px solid var(--line);}
 .btn-secondary:hover{background:#ece2c9;}
 .btn-danger{background:var(--stamp-red);color:#fff;}
 .btn-danger:hover{opacity:.88;}
+.btn-gold{background:linear-gradient(135deg, var(--gold-light), var(--gold)); color:var(--ink-dark); box-shadow:0 2px 8px rgba(184,145,46,0.3);}
+.btn-gold:hover{opacity:.92;}
 .btn-sm{padding:6px 11px;font-size:.76rem;}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
 
@@ -243,6 +267,24 @@ input:checked + .slider:before{transform:translateX(18px);}
 }
 .icon-btn{background:none;border:none;color:var(--stamp-red);cursor:pointer;font-size:.8rem;padding:4px 6px;}
 .icon-btn.edit{color:var(--ink);}
+
+.mode-switch{display:flex;gap:8px;}
+.mode-btn{
+  flex:1;padding:12px 14px;border-radius:9px;border:1.5px solid var(--line);
+  background:var(--paper);color:var(--charcoal);font-weight:600;font-size:.84rem;
+  cursor:pointer;transition:all .15s;
+}
+.mode-btn:hover{border-color:var(--gold);}
+.mode-btn.active{
+  background:linear-gradient(135deg, var(--ink-2), var(--ink));
+  color:var(--paper);border-color:var(--ink);
+  box-shadow:0 2px 8px rgba(21,58,46,0.25);
+}
+@media(max-width:520px){.mode-switch{flex-direction:column;}}
+
+.budget-bar-track{width:100%;height:10px;border-radius:6px;background:var(--paper-2);overflow:hidden;margin-top:8px;}
+.budget-bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg, var(--sawah), var(--gold));transition:width .4s ease;}
+.budget-bar-fill.over{background:linear-gradient(90deg, var(--gold), var(--stamp-red));}
 </style>
 </head>
 <body>
@@ -252,7 +294,7 @@ input:checked + .slider:before{transform:translateX(18px);}
     <div class="brand">
       <div class="brand-stamp">RP</div>
       <div>
-        <h1>Buku Kas Belanja</h1>
+        <h1>Catatan Belanja</h1>
         <p>Catatan kebutuhan harian &amp; pemantau harga</p>
       </div>
     </div>
@@ -278,8 +320,19 @@ input:checked + .slider:before{transform:translateX(18px);}
     <div class="grid grid-4" style="margin-bottom:20px;">
       <div class="card receipt"><div class="label">Hari ini</div><div class="value mono" id="totalHarian">Rp0</div><div class="sub" id="subHarian">0 transaksi</div></div>
       <div class="card receipt"><div class="label">Minggu ini</div><div class="value mono" id="totalMingguan">Rp0</div><div class="sub" id="subMingguan">0 transaksi</div></div>
-      <div class="card receipt"><div class="label">Bulan ini</div><div class="value mono" id="totalBulanan">Rp0</div><div class="sub" id="subBulanan">0 transaksi</div></div>
+      <div class="card receipt"><div class="label">Bulan ini</div><div class="value mono" id="totalBulanan">Rp0</div><div class="sub" id="subBulanan">vs bulan lalu</div></div>
       <div class="card receipt"><div class="label">Tahun ini</div><div class="value mono" id="totalTahunan">Rp0</div><div class="sub" id="subTahunan">0 transaksi</div></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+        <h2 class="section-title" style="font-size:1.05rem;margin:0;">🎯 Anggaran Bulan Ini</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="number" id="budgetInput" placeholder="Isi target, mis. 2000000" style="width:200px;">
+          <button class="btn-gold btn-sm" id="btnSetBudget">Simpan</button>
+        </div>
+      </div>
+      <div id="budgetInfo"></div>
     </div>
 
     <div class="grid grid-2" style="margin-bottom:20px;">
@@ -325,18 +378,28 @@ input:checked + .slider:before{transform:translateX(18px);}
             <input type="date" id="fTanggal" required>
           </div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Harga Satuan (Rp) *</label>
-            <input type="number" id="fHarga" min="0" step="1" placeholder="0" required>
+        <div class="field">
+          <label>Cara Input Harga *</label>
+          <div class="mode-switch" id="modeHargaSwitch">
+            <button type="button" class="mode-btn active" data-mode="satuan">Harga per Satuan</button>
+            <button type="button" class="mode-btn" data-mode="total">Total Harga Beli</button>
           </div>
-          <div class="field">
-            <label>Jumlah / Kuantitas *</label>
+          <div class="note-box" id="modeHargaHint" style="margin-top:8px;">
+            Contoh: Minyak goreng <b>1 botol</b> harganya Rp18.000 → pakai <b>Harga per Satuan</b>.
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field" id="wrapJumlah">
+            <label id="labelJumlah">Jumlah / Kuantitas *</label>
             <input type="number" id="fJumlah" min="0" step="0.01" value="1" required>
           </div>
           <div class="field">
             <label>Satuan</label>
             <input type="text" id="fSatuan" placeholder="pcs, kg, liter, dll">
+          </div>
+          <div class="field" id="wrapHargaSatuan">
+            <label id="labelHarga">Harga Satuan (Rp) *</label>
+            <input type="number" id="fHarga" min="0" step="1" placeholder="0" required>
           </div>
         </div>
         <div class="field">
@@ -347,13 +410,16 @@ input:checked + .slider:before{transform:translateX(18px);}
           <label>Catatan Tambahan (opsional)</label>
           <textarea id="fCatatan" rows="2" placeholder="Info pendukung lainnya"></textarea>
         </div>
-        <div class="panel" style="background:var(--paper-2);margin-bottom:16px;padding:12px 16px;">
-          <span class="label">Estimasi Total</span>
-          <div class="value mono" id="estimasiTotal" style="font-size:1.3rem;">Rp0</div>
+        <div class="panel" style="background:var(--paper-2);margin-bottom:16px;padding:14px 16px;">
+          <div class="grid grid-2" style="gap:12px;">
+            <div><span class="label">Total Belanja</span><div class="value mono" id="estimasiTotal" style="font-size:1.3rem;">Rp0</div></div>
+            <div><span class="label">≈ Harga per Satuan</span><div class="value mono" id="estimasiSatuan" style="font-size:1.3rem;color:var(--sawah);">Rp0</div></div>
+          </div>
         </div>
         <div class="btn-row">
-          <button type="submit" class="btn-primary">💾 Simpan Data</button>
+          <button type="submit" class="btn-primary" id="formTambahSubmitBtn">💾 Simpan Data</button>
           <button type="reset" class="btn-secondary">Bersihkan Form</button>
+          <button type="button" class="btn-secondary" id="formTambahCancelEdit" style="display:none;" onclick="batalEdit()">✖ Batal Edit</button>
         </div>
       </form>
     </div>
@@ -505,7 +571,7 @@ input:checked + .slider:before{transform:translateX(18px);}
 
 </main>
 
-<footer>Buku Kas Belanja — data tersimpan lokal di perangkatmu · dibuat untuk mengelola kebutuhan harian dengan lebih rapi</footer>
+<footer>Catatan Belanja — data tersimpan lokal di perangkatmu · dibuat untuk mengelola kebutuhan harian dengan lebih rapi</footer>
 
 <div class="toast" id="toast"></div>
 
@@ -529,6 +595,10 @@ function saveSettings(s){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 let data = loadData();
 let kategoriList = loadKategori();
 let settings = loadSettings();
+
+const BUDGET_KEY = "bkb_budget_bulanan_v1";
+function loadBudget(){ try{ return JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; }catch(e){ return {}; } }
+function saveBudgetMap(b){ localStorage.setItem(BUDGET_KEY, JSON.stringify(b)); }
 
 /* ============ HELPERS ============ */
 const rupiah = n => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -582,37 +652,110 @@ function refreshNamaBarangDatalist(){
 const formTambah = document.getElementById("formTambah");
 document.getElementById("fTanggal").value = todayStr();
 
+let editingId = null;
+function editData(id){
+  const item = data.find(d=>d.id===id);
+  if(!item) return;
+  editingId = id;
+  document.querySelector('.tab-btn[data-view="tambah"]').click();
+  document.getElementById("fNama").value = item.nama;
+  refreshKategoriSelects();
+  document.getElementById("fKategori").value = item.kategori;
+  document.getElementById("fTanggal").value = item.tanggal;
+  document.getElementById("fJumlah").value = item.jumlah;
+  document.getElementById("fSatuan").value = item.satuan || "";
+  document.getElementById("fTempat").value = item.tempat || "";
+  document.getElementById("fCatatan").value = item.catatan || "";
+  hargaMode = "satuan";
+  document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("active", b.dataset.mode==="satuan"));
+  document.getElementById("labelHarga").textContent = "Harga Satuan (Rp) *";
+  document.getElementById("modeHargaHint").innerHTML = hargaHints.satuan;
+  document.getElementById("fHarga").value = item.harga;
+  updateEstimasi();
+  document.getElementById("formTambahSubmitBtn").textContent = "💾 Simpan Perubahan";
+  document.getElementById("formTambahCancelEdit").style.display = "inline-block";
+  showToast("Mode edit: ubah data lalu simpan.");
+}
+function batalEdit(){
+  editingId = null;
+  formTambah.reset();
+  document.getElementById("fTanggal").value = todayStr();
+  document.getElementById("fJumlah").value = 1;
+  document.getElementById("formTambahSubmitBtn").textContent = "💾 Simpan Data";
+  document.getElementById("formTambahCancelEdit").style.display = "none";
+  updateEstimasi();
+}
+
+let hargaMode = "satuan"; // "satuan" | "total"
+const hargaHints = {
+  satuan: 'Contoh: Minyak goreng <b>1 botol</b> harganya Rp18.000 → pakai <b>Harga per Satuan</b>.',
+  total: 'Contoh: Beras <b>10 kg</b> dibeli seharga Rp156.000 (bukan harga per kg) → pakai <b>Total Harga Beli</b>, isi Jumlah "10" dan Total "156000". Aplikasi otomatis menghitung harga per kg-nya.'
+};
+document.querySelectorAll(".mode-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    hargaMode = btn.dataset.mode;
+    document.querySelectorAll(".mode-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("labelHarga").textContent = hargaMode === "total" ? "Total Harga Beli (Rp) *" : "Harga Satuan (Rp) *";
+    document.getElementById("fHarga").placeholder = hargaMode === "total" ? "Contoh: 156000" : "Contoh: 18000";
+    document.getElementById("modeHargaHint").innerHTML = hargaHints[hargaMode];
+    updateEstimasi();
+  });
+});
+
 function updateEstimasi(){
   const h = parseFloat(document.getElementById("fHarga").value) || 0;
   const j = parseFloat(document.getElementById("fJumlah").value) || 0;
-  document.getElementById("estimasiTotal").textContent = rupiah(h*j);
+  let total, satuan;
+  if(hargaMode === "total"){ total = h; satuan = j ? h/j : 0; }
+  else { satuan = h; total = h*j; }
+  document.getElementById("estimasiTotal").textContent = rupiah(total);
+  document.getElementById("estimasiSatuan").textContent = rupiah(satuan);
 }
 ["fHarga","fJumlah"].forEach(id=>document.getElementById(id).addEventListener("input", updateEstimasi));
+formTambah.addEventListener("reset", ()=>{ if(editingId){ editingId=null; document.getElementById("formTambahSubmitBtn").textContent="💾 Simpan Data"; document.getElementById("formTambahCancelEdit").style.display="none"; } setTimeout(updateEstimasi,0); });
 
 formTambah.addEventListener("submit", e=>{
   e.preventDefault();
+  const hInput = parseFloat(document.getElementById("fHarga").value) || 0;
+  const jumlah = parseFloat(document.getElementById("fJumlah").value) || 0;
+  const hargaSatuan = hargaMode === "total" ? (jumlah ? hInput/jumlah : 0) : hInput;
   const item = {
     id: uid(),
     nama: document.getElementById("fNama").value.trim(),
     kategori: document.getElementById("fKategori").value,
     tanggal: document.getElementById("fTanggal").value,
-    harga: parseFloat(document.getElementById("fHarga").value) || 0,
-    jumlah: parseFloat(document.getElementById("fJumlah").value) || 0,
+    harga: hargaSatuan,
+    jumlah: jumlah,
     satuan: document.getElementById("fSatuan").value.trim(),
     tempat: document.getElementById("fTempat").value.trim(),
     catatan: document.getElementById("fCatatan").value.trim(),
     createdAt: new Date().toISOString()
   };
   if(!item.nama || !item.kategori || !item.tanggal){ showToast("Lengkapi data wajib terlebih dahulu.", true); return; }
-  data.push(item);
-  saveData(data);
+  if(!hInput || !jumlah){ showToast("Isi harga dan jumlah dengan benar.", true); return; }
+
+  if(editingId){
+    const idx = data.findIndex(d=>d.id===editingId);
+    if(idx > -1){
+      item.id = editingId;
+      item.createdAt = data[idx].createdAt;
+      data[idx] = item;
+      saveData(data);
+      showToast("✅ Perubahan disimpan: " + item.nama);
+    }
+    batalEdit();
+  } else {
+    data.push(item);
+    saveData(data);
+    showToast("✅ Data tersimpan: " + item.nama);
+    formTambah.reset();
+    document.getElementById("fTanggal").value = todayStr();
+    document.getElementById("fJumlah").value = 1;
+    updateEstimasi();
+    sendWebhookNewEntry(item);
+  }
   refreshNamaBarangDatalist();
-  showToast("✅ Data tersimpan: " + item.nama);
-  formTambah.reset();
-  document.getElementById("fTanggal").value = todayStr();
-  document.getElementById("fJumlah").value = 1;
-  updateEstimasi();
-  sendWebhookNewEntry(item);
   renderDashboard();
 });
 
@@ -644,10 +787,25 @@ function renderDashboard(){
   document.getElementById("subHarian").textContent = countRange(today, today) + " transaksi";
   document.getElementById("totalMingguan").textContent = rupiah(sumRange(weekStart, today));
   document.getElementById("subMingguan").textContent = countRange(weekStart, today) + " transaksi";
-  document.getElementById("totalBulanan").textContent = rupiah(sumRange(monthStart, today));
-  document.getElementById("subBulanan").textContent = countRange(monthStart, today) + " transaksi";
+  const totalBulanIni = sumRange(monthStart, today);
+  document.getElementById("totalBulanan").textContent = rupiah(totalBulanIni);
+  const prevMonthDate = new Date(monthStart+"T00:00:00"); prevMonthDate.setMonth(prevMonthDate.getMonth()-1);
+  const prevMonthStart = prevMonthDate.toISOString().slice(0,7)+"-01";
+  const prevMonthEnd = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth()+1, 0).toISOString().slice(0,10);
+  const totalBulanLalu = sumRange(prevMonthStart, prevMonthEnd);
+  const subBulanan = document.getElementById("subBulanan");
+  if(totalBulanLalu > 0){
+    const pct = ((totalBulanIni-totalBulanLalu)/totalBulanLalu*100);
+    subBulanan.textContent = (pct>=0?"▲ ":"▼ ") + Math.abs(pct).toFixed(1) + "% vs bulan lalu";
+    subBulanan.className = "sub " + (pct>=0 ? "trend-up" : "trend-down");
+  } else {
+    subBulanan.textContent = countRange(monthStart, today) + " transaksi";
+    subBulanan.className = "sub";
+  }
   document.getElementById("totalTahunan").textContent = rupiah(sumRange(yearStart, today));
   document.getElementById("subTahunan").textContent = countRange(yearStart, today) + " transaksi";
+
+  renderBudget(totalBulanIni);
 
   // Tren 30 hari
   const days = [];
@@ -694,6 +852,38 @@ function renderDashboard(){
   `).join("") : `<tr><td colspan="4" class="empty-state">Belum ada data bulan ini</td></tr>`;
 }
 
+function renderBudget(totalBulanIni){
+  const monthKey = todayStr().slice(0,7);
+  const budgetMap = loadBudget();
+  const budget = budgetMap[monthKey] || 0;
+  const input = document.getElementById("budgetInput");
+  if(document.activeElement !== input) input.value = budget || "";
+  const info = document.getElementById("budgetInfo");
+  if(!budget){
+    info.innerHTML = `<div class="note-box">Belum ada target anggaran untuk bulan ini. Isi nominal di atas supaya kamu bisa memantau batas pengeluaran bulanan.</div>`;
+    return;
+  }
+  const pct = Math.min(100, (totalBulanIni/budget*100));
+  const over = totalBulanIni > budget;
+  info.innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-top:8px;">
+      <span class="mono">${rupiah(totalBulanIni)} terpakai</span>
+      <span class="mono" style="color:${over?'var(--stamp-red)':'#8a8070'}">${over?'Lebih ':'Sisa '}${rupiah(Math.abs(budget-totalBulanIni))} dari target ${rupiah(budget)}</span>
+    </div>
+    <div class="budget-bar-track"><div class="budget-bar-fill ${over?'over':''}" style="width:${pct}%"></div></div>
+    ${over ? '<div class="note-box" style="margin-top:10px;border-color:var(--stamp-red);color:var(--stamp-red);">⚠️ Pengeluaran bulan ini sudah melebihi target anggaran.</div>' : ''}
+  `;
+}
+document.getElementById("btnSetBudget").addEventListener("click", ()=>{
+  const val = parseFloat(document.getElementById("budgetInput").value) || 0;
+  const monthKey = todayStr().slice(0,7);
+  const budgetMap = loadBudget();
+  budgetMap[monthKey] = val;
+  saveBudgetMap(budgetMap);
+  showToast("Target anggaran bulan ini disimpan.");
+  renderDashboard();
+});
+
 /* ============ RIWAYAT ============ */
 function renderRiwayat(){
   refreshKategoriSelects();
@@ -722,7 +912,10 @@ function renderRiwayat(){
       <td class="num">${d.jumlah}${d.satuan?(" "+d.satuan):""}</td>
       <td class="num">${rupiah(d.harga*d.jumlah)}</td>
       <td>${d.tempat||"-"}</td>
-      <td><button class="icon-btn" title="Hapus" onclick="hapusData('${d.id}')">🗑️</button></td>
+      <td style="white-space:nowrap;">
+        <button class="icon-btn edit" title="Edit" onclick="editData('${d.id}')">✏️</button>
+        <button class="icon-btn" title="Hapus" onclick="hapusData('${d.id}')">🗑️</button>
+      </td>
     </tr>
   `).join("");
 }
@@ -925,7 +1118,7 @@ function sendWebhookNewEntry(item){
         {name:"Jumlah", value: `${item.jumlah}${item.satuan?(" "+item.satuan):""}`, inline:true},
         {name:"Total", value: rupiah(item.harga*item.jumlah), inline:true},
       ],
-      footer:{text: item.tempat ? ("Dibeli di: "+item.tempat) : "Buku Kas Belanja"}
+      footer:{text: item.tempat ? ("Dibeli di: "+item.tempat) : "Catatan Belanja"}
     }]
   }).then(r=>{ if(!r.ok) showToast(r.msg, true); });
 }
@@ -949,7 +1142,7 @@ function buildMonthlySummaryPayload(){
         {name:"Jumlah Transaksi", value: String(rows.length), inline:false},
         {name:"Top Kategori", value: catTop, inline:false},
       ],
-      footer:{text:"Buku Kas Belanja — ringkasan otomatis"}
+      footer:{text:"Catatan Belanja — ringkasan otomatis"}
     }]
   };
 }
@@ -957,7 +1150,7 @@ function buildMonthlySummaryPayload(){
 document.getElementById("pTesWebhook").addEventListener("click", async ()=>{
   settings.webhookUrl = document.getElementById("pWebhookUrl").value.trim();
   if(!settings.webhookUrl){ showToast("Isi URL webhook terlebih dahulu.", true); return; }
-  const r = await postToDiscord({content:"✅ Tes koneksi dari Buku Kas Belanja berhasil!"});
+  const r = await postToDiscord({content:"✅ Tes koneksi dari Catatan Belanja berhasil!"});
   showToast(r.ok ? "Tes notifikasi terkirim ke Discord." : r.msg, !r.ok);
 });
 document.getElementById("pKirimBulananManual").addEventListener("click", async ()=>{
