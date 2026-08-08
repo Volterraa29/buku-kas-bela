@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📒</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';"></script>
 <style>
 :root{
   --bg:#000000;
@@ -790,6 +790,57 @@ function renderDashboard(){
 
   renderBudget(totalBulanIni);
 
+  const monthData = data.filter(d=>inRange(d.tanggal, monthStart, today));
+
+  try{
+    renderCharts(monthData);
+  }catch(err){
+    console.error("Gagal menggambar grafik:", err);
+    showChartFallback();
+  }
+
+  const itemMap = {};
+  monthData.forEach(d=>{
+    if(!itemMap[d.nama]) itemMap[d.nama] = {kategori:d.kategori, total:0, qty:0};
+    itemMap[d.nama].total += d.harga*d.jumlah;
+    itemMap[d.nama].qty += 1;
+  });
+  const top = Object.entries(itemMap).sort((a,b)=>b[1].total-a[1].total).slice(0,5);
+  const tbody = document.getElementById("topBarangBody");
+  tbody.innerHTML = top.length ? top.map(([nama,v])=>`
+    <tr><td>${nama}</td><td><span class="pill">${v.kategori}</span></td><td class="num">${v.qty}x</td><td class="num">${rupiah(v.total)}</td></tr>
+  `).join("") : `<tr><td colspan="4" class="empty-state">Belum ada data bulan ini</td></tr>`;
+}
+
+function showChartFallback(){
+  const msg = `<div class="empty-state" style="padding:60px 20px;"><div class="big">📉</div>Grafik gagal dimuat (kemungkinan koneksi ke CDN Chart.js diblokir). Data lain di halaman ini tetap normal.</div>`;
+  const b1 = document.getElementById("chartTren"), b2 = document.getElementById("chartKategori");
+  if(b1 && b1.parentElement) b1.parentElement.innerHTML = msg;
+  if(b2 && b2.parentElement) b2.parentElement.innerHTML = msg;
+}
+
+let chartLoadRetryScheduled = false;
+function renderCharts(monthData){
+  if(typeof Chart === "undefined"){
+    if(!chartLoadRetryScheduled){
+      chartLoadRetryScheduled = true;
+      let tries = 0;
+      const retry = setInterval(()=>{
+        tries++;
+        if(typeof Chart !== "undefined"){
+          clearInterval(retry);
+          chartLoadRetryScheduled = false;
+          renderDashboard();
+        } else if(tries >= 20){
+          clearInterval(retry);
+          chartLoadRetryScheduled = false;
+          showChartFallback();
+        }
+      }, 300);
+    }
+    return;
+  }
+  const today = todayStr();
   const days = [];
   for(let i=29;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
   const trenData = days.map(d=>sumRange(d,d));
@@ -804,7 +855,6 @@ function renderDashboard(){
     options:{ plugins:{legend:{display:false}}, scales:{ x:{ ticks:{color:"#ffffff99"}, grid:{color:"#ffffff14"} }, y:{ ticks:{ color:"#ffffff99", callback:v=>"Rp"+(v/1000)+"rb" }, grid:{color:"#ffffff14"} } }, maintainAspectRatio:false }
   });
 
-  const monthData = data.filter(d=>inRange(d.tanggal, monthStart, today));
   const catMap = {};
   monthData.forEach(d=>{ catMap[d.kategori] = (catMap[d.kategori]||0) + d.harga*d.jumlah; });
   const catLabels = Object.keys(catMap);
@@ -815,18 +865,6 @@ function renderDashboard(){
     data:{ labels: catLabels, datasets:[{ data: catLabels.map(c=>catMap[c]), backgroundColor: catLabels.map(c=>catColor(c)), borderColor:"#000" }] },
     options:{ maintainAspectRatio:false, plugins:{ legend:{ position:"bottom", labels:{ boxWidth:10, font:{size:10}, color:"#ffffffcc" } } } }
   });
-
-  const itemMap = {};
-  monthData.forEach(d=>{
-    if(!itemMap[d.nama]) itemMap[d.nama] = {kategori:d.kategori, total:0, qty:0};
-    itemMap[d.nama].total += d.harga*d.jumlah;
-    itemMap[d.nama].qty += 1;
-  });
-  const top = Object.entries(itemMap).sort((a,b)=>b[1].total-a[1].total).slice(0,5);
-  const tbody = document.getElementById("topBarangBody");
-  tbody.innerHTML = top.length ? top.map(([nama,v])=>`
-    <tr><td>${nama}</td><td><span class="pill">${v.kategori}</span></td><td class="num">${v.qty}x</td><td class="num">${rupiah(v.total)}</td></tr>
-  `).join("") : `<tr><td colspan="4" class="empty-state">Belum ada data bulan ini</td></tr>`;
 }
 
 function renderBudget(totalBulanIni){
@@ -941,6 +979,10 @@ document.getElementById("hPilihBarang").addEventListener("change", e=>{
   }).reverse().join("");
 
   const ctx = document.getElementById("chartHargaCanvas");
+  if(typeof Chart === "undefined"){
+    ctx.parentElement.innerHTML = `<div class="empty-state" style="padding:40px 20px;"><div class="big">📉</div>Grafik gagal dimuat (koneksi ke CDN Chart.js diblokir). Tabel riwayat harga di bawah tetap normal.</div>`;
+    return;
+  }
   if(chartHarga) chartHarga.destroy();
   chartHarga = new Chart(ctx, {
     type:"line",
